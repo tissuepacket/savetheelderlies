@@ -23,3 +23,8 @@ cmake -S . -B build
 cmake --build build
 ./build/savetheelderlies
 ```
+
+Arduino sketch:
+- Open [ElderlyHeartRateMonitor.ino](/Users/tissuepacket/Documents/GitHub/savetheelderlies/ElderlyHeartRateMonitor.ino) in Arduino IDE or VS Code.
+- Wire the pulse sensor to `A0` and the buzzer to `D8`.
+- Replace the `callAmbulance(...)` stub with your groupmate's ambulance module later.
