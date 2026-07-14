@@ -4,9 +4,15 @@ sch project
 This repo now includes a small C++ heart-rate sensor module.
 
 Behavior:
-- Accepts heart-rate readings
-- Compares each reading against a configurable threshold
-- Fires a callback when the threshold is exceeded so another module can trigger the ambulance flow later
+- Polls raw sensor samples and timestamps through injected hardware callbacks
+- Detects beats from the raw signal and estimates BPM from beat intervals
+- Fires a callback when the measured BPM exceeds a configurable threshold so another module can trigger the ambulance flow later
+
+The hardware-facing part is the two callbacks passed into `attachHardware(...)`:
+- one for reading the raw analog signal from the sensor
+- one for reading the current time in milliseconds
+
+That makes it easy to connect to a real pulse sensor or to a mocked hardware layer during development.
 
 Build:
 ```bash
