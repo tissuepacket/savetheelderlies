@@ -26,6 +26,10 @@ void HeartRateSensor::attachHardware(RawSignalProvider rawSignalProvider, TimePr
     timeProvider_ = std::move(timeProvider);
 }
 
+void HeartRateSensor::onBpmComputed(BpmSignal signalHandler) {
+    bpmSignal_ = std::move(signalHandler);
+}
+
 void HeartRateSensor::onThresholdExceeded(ThresholdSignal signalHandler) {
     signalHandler_ = std::move(signalHandler);
 }
@@ -45,6 +49,9 @@ bool HeartRateSensor::poll() {
                 const std::uint64_t intervalMs = nowMs - lastBeatTimestampMs_;
                 if (intervalMs > 0) {
                     lastBpm_ = static_cast<int>(60000 / intervalMs);
+                    if (bpmSignal_) {
+                        bpmSignal_(lastBpm_);
+                    }
                     if (lastBpm_ > thresholdHeartRate_ && signalHandler_) {
                         signalHandler_(lastBpm_, thresholdHeartRate_);
                     }

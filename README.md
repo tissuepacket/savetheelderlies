@@ -6,6 +6,7 @@ This repo now includes a small C++ heart-rate sensor module.
 Behavior:
 - Polls raw sensor samples and timestamps through injected hardware callbacks
 - Detects beats from the raw signal and estimates BPM from beat intervals
+- Publishes each computed BPM to a responder module that mirrors the low/normal/elevated/high behavior from the Arduino example
 - Fires a callback when the measured BPM exceeds a configurable threshold so another module can trigger the ambulance flow later
 
 The hardware-facing part is the two callbacks passed into `attachHardware(...)`:
@@ -13,6 +14,8 @@ The hardware-facing part is the two callbacks passed into `attachHardware(...)`:
 - one for reading the current time in milliseconds
 
 That makes it easy to connect to a real pulse sensor or to a mocked hardware layer during development.
+
+The responder module is in [include/HeartRateResponder.h](/Users/tissuepacket/Documents/GitHub/savetheelderlies/include/HeartRateResponder.h) and [src/HeartRateResponder.cpp](/Users/tissuepacket/Documents/GitHub/savetheelderlies/src/HeartRateResponder.cpp).
 
 Build:
 ```bash

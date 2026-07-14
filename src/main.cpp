@@ -1,3 +1,4 @@
+#include "HeartRateResponder.h"
 #include "HeartRateSensor.h"
 
 #include <iostream>
@@ -12,6 +13,7 @@ int main() {
     std::size_t sampleIndex = 0;
 
     HeartRateSensor sensor(120, 600, 300);
+    HeartRateResponder responder;
 
     sensor.attachHardware(
         [&]() -> int {
@@ -25,17 +27,24 @@ int main() {
             return currentTimeMs;
         });
 
+    responder.onEmergency([](int bpm) {
+        std::cout << "EMERGENCY SIGNAL: forward BPM " << bpm
+                  << " to the ambulance-calling module.\n";
+    });
+
     sensor.onThresholdExceeded([](int currentHeartRate, int thresholdHeartRate) {
         std::cout << "ALERT: detected BPM " << currentHeartRate
                   << " exceeded threshold " << thresholdHeartRate << '\n';
-        std::cout << "Forward this signal to the ambulance-calling module.\n";
+    });
+
+    sensor.onBpmComputed([&](int bpm) {
+        std::cout << "Raw signal: " << sensor.getLastRawSignal()
+                  << ", BPM: " << bpm << '\n';
+        responder.respond(bpm);
     });
 
     for (std::size_t i = 0; i < rawSignalSamples.size(); ++i) {
-        if (sensor.poll()) {
-            std::cout << "Raw signal: " << sensor.getLastRawSignal()
-                      << ", BPM: " << sensor.getLastBpm() << '\n';
-        }
+        sensor.poll();
     }
 
     return 0;

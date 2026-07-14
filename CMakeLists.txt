@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(savetheelderlies
     src/main.cpp
     src/HeartRateSensor.cpp
+    src/HeartRateResponder.cpp
 )
 
 target_include_directories(savetheelderlies PRIVATE include)

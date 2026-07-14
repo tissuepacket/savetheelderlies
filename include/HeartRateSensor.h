@@ -7,6 +7,7 @@ class HeartRateSensor {
 public:
     using RawSignalProvider = std::function<int()>;
     using TimeProvider = std::function<std::uint64_t()>;
+    using BpmSignal = std::function<void(int currentBpm)>;
     using ThresholdSignal = std::function<void(int currentHeartRate, int thresholdHeartRate)>;
 
     explicit HeartRateSensor(int thresholdHeartRate,
@@ -17,6 +18,7 @@ public:
     int getThreshold() const;
 
     void attachHardware(RawSignalProvider rawSignalProvider, TimeProvider timeProvider);
+    void onBpmComputed(BpmSignal signalHandler);
     void onThresholdExceeded(ThresholdSignal signalHandler);
 
     bool poll();
@@ -34,5 +36,6 @@ private:
     std::uint64_t lastBeatTimestampMs_;
     int lastBpm_;
     int lastRawSignal_;
+    BpmSignal bpmSignal_;
     ThresholdSignal signalHandler_;
 };
