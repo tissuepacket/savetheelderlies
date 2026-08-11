@@ -12,15 +12,29 @@
 
 const int knobPin = A0;
 const int buzzerPin = 3;
-const int redLedPin = 4;
-const int greenLedPin = 5;
-const int blueLedPin = 6;
-const int yellowLedPin = 7;
+
+enum LedIndex {
+  GREEN_LED = 0,
+  BLUE_LED = 1,
+  RED_LED = 2,
+  YELLOW_LED = 3,
+  LED_COUNT = 4
+};
+
+const int ledPins[LED_COUNT] = {5, 6, 4, 7};
 
 const unsigned int lowBeepFrequency = 2200;
 const unsigned int highBeepFrequency = 3200;
 const unsigned int maxBeepFrequency = 3600;
 const unsigned int zeroBeepFrequency = 1800;
+
+const unsigned int beepFrequencies[] = {
+  zeroBeepFrequency, // MODE_ZERO
+  lowBeepFrequency,  // MODE_LOW
+  0,                 // MODE_NORMAL (no tone)
+  highBeepFrequency, // MODE_HIGH
+  maxBeepFrequency   // MODE_MAX
+};
 
 const int lowThreshold = 40;
 const int highThreshold = 100;
@@ -33,6 +47,22 @@ const unsigned long slowBeepOnMs = 350;
 const unsigned long slowBeepOffMs = 900;
 const unsigned long fastBeepOnMs = 140;
 const unsigned long fastBeepOffMs = 80;
+
+const unsigned long beepOnTimes[] = {
+  slowBeepOnMs, // MODE_ZERO (won't be used the same way)
+  slowBeepOnMs, // MODE_LOW
+  0,            // MODE_NORMAL
+  fastBeepOnMs, // MODE_HIGH
+  fastBeepOnMs  // MODE_MAX
+};
+
+const unsigned long beepOffTimes[] = {
+  slowBeepOffMs, // MODE_ZERO
+  slowBeepOffMs, // MODE_LOW
+  0,              // MODE_NORMAL
+  fastBeepOffMs, // MODE_HIGH
+  fastBeepOffMs  // MODE_MAX
+};
 
 enum HeartRateMode {
   MODE_ZERO,
@@ -52,10 +82,9 @@ bool buzzerActive = false;
 void setup() {
   Serial.begin(9600);
   pinMode(buzzerPin, OUTPUT);
-  pinMode(greenLedPin, OUTPUT);
-  pinMode(blueLedPin, OUTPUT);
-  pinMode(redLedPin, OUTPUT);
-  pinMode(yellowLedPin, OUTPUT);
+  for (int i = 0; i < LED_COUNT; ++i) {
+    pinMode(ledPins[i], OUTPUT);
+  }
 
   Serial.println("=================================");
   Serial.println(" Elderly Heart Rate Monitor");
@@ -157,8 +186,8 @@ void updateBuzzerPattern(unsigned long now) {
     return;
   }
 
-  unsigned long onTime = (currentMode == MODE_LOW) ? slowBeepOnMs : (currentMode == MODE_HIGH ? fastBeepOnMs : fastBeepOnMs);
-  unsigned long offTime = (currentMode == MODE_LOW) ? slowBeepOffMs : (currentMode == MODE_HIGH ? fastBeepOffMs : fastBeepOffMs);
+  unsigned long onTime = beepOnTimes[currentMode];
+  unsigned long offTime = beepOffTimes[currentMode];
 
   if (buzzerActive) {
     if (now - lastPatternChangeMs >= onTime) {
@@ -174,7 +203,7 @@ void updateBuzzerPattern(unsigned long now) {
       } else if (currentMode == MODE_HIGH) {
         tone(buzzerPin, highBeepFrequency);
       } else {
-        tone(buzzerPin, maxBeepFrequency);
+        tone(buzzerPin, beepFrequencies[currentMode]);
       }
       buzzerActive = true;
       if (currentMode == MODE_LOW) {
@@ -190,8 +219,8 @@ void updateBuzzerPattern(unsigned long now) {
 }
 
 void applyLedState(bool greenOn, bool blueOn, bool redOn, bool yellowOn) {
-  digitalWrite(greenLedPin, greenOn ? HIGH : LOW);
-  digitalWrite(blueLedPin, blueOn ? HIGH : LOW);
-  digitalWrite(redLedPin, redOn ? HIGH : LOW);
-  digitalWrite(yellowLedPin, yellowOn ? HIGH : LOW);
+  bool states[LED_COUNT] = { greenOn, blueOn, redOn, yellowOn };
+  for (int i = 0; i < LED_COUNT; ++i) {
+    digitalWrite(ledPins[i], states[i] ? HIGH : LOW);
+  }
 }
