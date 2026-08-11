@@ -25,6 +25,6 @@ cmake --build build
 ```
 
 Arduino sketch:
-- Open [ElderlyHeartRateMonitor.ino](/Users/tissuepacket/Documents/GitHub/savetheelderlies/ElderlyHeartRateMonitor.ino) in Arduino IDE or VS Code.
-- Wire the pulse sensor to `A0` and the buzzer to `D8`.
-- Replace the `callAmbulance(...)` stub with your groupmate's ambulance module later.
+- Open [ElderlyHeartRateMonitor.ino](/Users/tissuepacket/Documents/GitHub/savetheelderlies/ElderlyHeartRateMonitor/ElderlyHeartRateMonitor.ino) in Arduino IDE or VS Code.
+- Wire a potentiometer or knob to `A0` and the buzzer to `D8`.
+- Turn the knob to simulate a heart rate. Low values beep slowly, high values beep rapidly.
